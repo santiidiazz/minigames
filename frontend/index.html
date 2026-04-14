@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Arcade — Santiago Díaz</title>
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  
+  <link rel="stylesheet" href="css/estilos.css">
+</head>
+<body>
+
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-logo">
+    <span class="logo-bracket">[</span>SD<span class="logo-bracket">]</span>
+    <span class="logo-text">ARCADE</span>
+  </div>
+
+  <nav class="sidebar-nav">
+    <button class="nav-btn active" data-section="datos">
+      <span class="nav-icon">👤</span> Profile
+    </button>
+    <button class="nav-btn" data-section="juegos">
+      <span class="nav-icon">🎮</span> Games
+    </button>
+    <button class="nav-btn" data-section="administrador">
+      <span class="nav-icon">📊</span> Admin
+    </button>
+  </nav>
+
+  <div class="sidebar-footer">
+    <div class="status-indicator">
+      <span class="dot pulse"></span> Online
+    </div>
+  </div>
+</aside>
+
+<main class="main-wrapper">
+  
+  <header class="topbar">
+    <h1 id="topbarTitle">Player Management</h1>
+    <div class="user-stats">
+      <div class="stat-item">
+        <span class="stat-label">ONLINE:</span>
+        <span class="stat-value" id="playerCountNum">0</span>
+      </div>
+    </div>
+  </header>
+
+  <div class="content-container">
+
+    <section id="datos" class="panel active">
+      <div class="grid-layout">
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Create Player</h2>
+          </div>
+          <div class="card-body">
+            <div class="form-group">
+              <label for="idNombre">Username</label>
+              <input type="text" id="idNombre" placeholder="e.g. PlayerOne" maxlength="15">
+            </div>
+            <div class="form-group">
+              <label for="idEdad">Age</label>
+              <input type="number" id="idEdad" placeholder="e.g. 20">
+            </div>
+            <div class="form-group">
+              <label for="idPais">Country</label>
+              <select id="idPais">
+                <option value="Uruguay">Uruguay</option>
+                <option value="Argentina">Argentina</option>
+                <option value="Brazil">Brazil</option>
+                <option value="Chile">Chile</option>
+                <option value="Spain">Spain</option>
+                <option value="USA">USA</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+            <button class="btn btn-primary" name="AgregarB">Create Profile</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Active Player</h2>
+          </div>
+          <div class="card-body">
+            <ul id="listaJugadores" class="player-list"></ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="juegos" class="panel">
+      <div class="games-grid">
+        
+        <div class="card game-card duel-card">
+          <div id="duelContainer">
+            <div class="game-placeholder">
+              <h3>Code Duel</h3>
+              <p>Compete in real time against another player.</p>
+              <button class="btn btn-accent" id="btnJoinDuel">Find Match</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card game-card">
+          <div class="game-header">
+            <h3>Aim Trainer</h3>
+            <span class="badge">Sharpen your reflexes</span>
+          </div>
+          <canvas id="canvasAimTrainer" width="600" height="400"></canvas>
+          <div class="game-footer">
+            <button class="btn" id="btnStartAim">Start Session</button>
+          </div>
+        </div>
+
+        <div class="card game-card">
+          <div class="game-header">
+            <h3>Grid Roguelike</h3>
+            <span class="badge">Survival</span>
+          </div>
+          <canvas id="canvasRoguelike" width="320" height="224"></canvas>
+          <div class="game-footer">
+            <button class="btn" id="btnStartRoguelike">Enter the dungeon</button>
+          </div>
+        </div>
+
+        <div class="card game-card">
+          <div class="game-header"><h3>Odd One Out</h3></div>
+          <div id="idGrillaEmoji" class="emoji-grid"></div>
+        </div>
+
+        <div class="card game-card">
+          <div class="game-header"><h3>Mental Math</h3></div>
+          <div class="math-container">
+            <span id="idSumaTexto">10 + 5 = ?</span>
+            <input type="number" id="idSuma" placeholder="?">
+            <button class="btn btn-primary" name="enviarB">Submit</button>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <section id="administrador" class="panel">
+      <div class="card card-full">
+        <div class="card-header">
+          <h2 class="card-title">Global Top 50 Leaderboard</h2>
+        </div>
+        <div class="card-body">
+          <div class="table-wrap">
+            <table id="idTablaResumenAdmin">
+              <thead>
+                <tr>
+                  <th>Rank</th>
+                  <th>Player</th>
+                  <th>Country</th>
+                  <th>ELO</th>
+                  <th>Division</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </div>
+</main>
+
+<div id="toast" class="toast"></div>
+
+<script src="js/clases.js"></script>
+<script src="js/sistema-multijugador.js"></script>
+<script src="js/particle-engine.js"></script>
+<script src="js/games/aim-trainer.js"></script>
+<script src="js/games/roguelike.js"></script>
+<script src="js/games/code-duel.js"></script>
+<script src="js/script.js"></script>
+
+</body>
+</html>

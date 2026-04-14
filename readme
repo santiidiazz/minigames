@@ -1,0 +1,287 @@
+# 🎮 [SD] ARCADE — Multiplayer Mini-Games Platform
+
+> Full-stack gaming platform built with Go, PostgreSQL, WebSockets and vanilla JavaScript.
+> Built by **Santiago Díaz** as a full-stack architecture project.
+
+---
+
+## 🗂️ Project Structure
+
+```
+minijuegos/
+├── cmd/
+│   └── server/
+│       └── main.go                 # Server entry point
+├── internal/
+│   ├── db/
+│   │   └── queries.sql             # PostgreSQL schema + seed data
+│   ├── elo/
+│   │   └── elo.go                  # ELO algorithm with dynamic K factor
+│   ├── handlers/
+│   │   ├── players.go              # POST /api/players, GET /api/leaderboard
+│   │   ├── games.go                # POST /api/games/result
+│   │   └── ws_handler.go           # GET /ws (WebSocket upgrade)
+│   └── ws/
+│       ├── hub.go                  # Central WebSocket hub (rooms + broadcast)
+│       ├── client.go               # WS client with ReadPump/WritePump
+│       └── marshal.go              # Exported JSON helper
+├── frontend/
+│   ├── index.html
+│   ├── css/
+│   │   └── estilos.css             # Dark gaming UI with CSS variables
+│   └── js/
+│       ├── clases.js               # Sistema, Player, APIClient classes
+│       ├── sistema-multijugador.js # MultiplayerSystem + EventBus + client ELO
+│       ├── particle-engine.js      # 60fps canvas particle engine
+│       └── games/
+│           ├── aim-trainer.js      # Aim Trainer with acceleration physics
+│           ├── roguelike.js        # Grid Roguelike with BSP dungeon generator
+│           └── code-duel.js        # Real-time code typing duel
+├── docker-compose.yml
+└── README.md
+```
+
+---
+
+## 🚀 Quick Start
+
+### Prerequisites
+
+- [Go 1.21+](https://go.dev/dl/)
+- [Docker Desktop](https://www.docker.com/products/docker-desktop/)
+
+### 1. Clone and install dependencies
+
+```bash
+git clone <https://github.com/santiidiazz/minigames.git>
+cd minijuegos
+go mod tidy
+```
+
+### 2. Start the database
+
+```bash
+docker-compose up -d
+```
+
+This starts PostgreSQL on port `5432` and automatically runs `queries.sql`, creating the tables and seeding sample players.
+
+### 3. Run the server
+
+```bash
+go run cmd/server/main.go
+```
+
+You should see:
+
+```
+🎮 server running on :8080
+```
+
+### 4. Open in your browser
+
+```
+http://localhost:8080
+```
+
+> ⚠️ Do not open with Live Server (port 5500). The frontend must be served by Go on port 8080.
+
+---
+
+## 🎯 Games
+
+| Game | Description | Tech |
+|---|---|---|
+| 🖱️ **Aim Trainer** | Click targets before they disappear. 30 seconds, real physics. | Canvas 2D + physics |
+| 🗡️ **Grid Roguelike** | BSP procedurally generated dungeon. 5 enemy waves. | Canvas 2D + tile engine |
+| ⚡ **Code Duel** | Type code faster than your opponent in real time. | WebSockets |
+| 🧮 **Mental Math** | Random arithmetic operations against the clock. | Vanilla JS |
+| 🔍 **Odd One Out** | Find the different emoji in the grid. | Dynamic DOM |
+
+---
+
+## 🏆 Rank System (ELO)
+
+ELO is calculated with a dynamic K factor based on games played:
+
+| Games Played | K Factor | Volatility |
+|---|---|---|
+| < 20 | 40 | High (calibration) |
+| 20 – 99 | 28 | Medium |
+| 100+ | 16 | Low (stable) |
+
+| Rank | Min ELO | Color |
+|---|---|---|
+| ⛏️ Iron | 0 | `#8B6F5E` |
+| 🥉 Bronze | 600 | `#C8824A` |
+| 🥈 Silver | 900 | `#A9B4C2` |
+| 🥇 Gold | 1200 | `#F0B429` |
+| 💎 Platinum | 1500 | `#4FC3F7` |
+| 💠 Diamond | 1800 | `#4DD0E1` |
+| 👑 Master | 2100 | `#BA68C8` |
+| 🔥 Challenger | 2400 | `#F44336` |
+
+---
+
+## 🔌 REST API
+
+### Players
+
+```http
+POST /api/players
+Content-Type: application/json
+
+{ "nombre": "Santiago", "edad": 24, "pais": "Uruguay" }
+```
+
+```http
+GET /api/leaderboard
+→ Top 50 players sorted by ELO
+```
+
+### Games
+
+```http
+POST /api/games/result
+Content-Type: application/json
+
+{ "player_id": "uuid", "game_type": "aim", "score": 1500, "won": true }
+```
+
+### WebSocket
+
+```
+ws://localhost:8080/ws?player=Santiago&room=global
+```
+
+Incoming server messages:
+
+| Type | Description |
+|---|---|
+| `player_joined` | Someone connected to the room |
+| `player_left` | Someone disconnected |
+| `leaderboard_sync` | Leaderboard changed (someone played) |
+| `record_broken` | New world record |
+| `game_move` | Real-time game move |
+
+---
+
+## 🛠️ Tech Stack
+
+### Backend
+- **Go** — HTTP server + WebSockets
+- **chi** — minimalist HTTP router
+- **pgx/v5** — PostgreSQL driver with connection pool
+- **gorilla/websocket** — stable and efficient WebSocket
+- **PostgreSQL 15** — relational database via Docker
+
+### Frontend
+- **Vanilla JavaScript** — no frameworks, ES2022 classes with private fields (`#`)
+- **Canvas 2D API** — 60fps games with `requestAnimationFrame`
+- **WebSocket API** — real-time communication
+- **CSS Custom Properties** — full theming with variables
+
+### Infrastructure
+- **Docker Compose** — containerized PostgreSQL with persistent volume
+
+---
+
+## 🗄️ Database Schema
+
+```sql
+-- Players
+CREATE TABLE players (
+    id         UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    nombre     VARCHAR(50) NOT NULL,
+    edad       INT,
+    pais       VARCHAR(50),
+    elo        INT DEFAULT 800,
+    created_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+-- Game results
+CREATE TABLE game_results (
+    id        UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    player_id UUID REFERENCES players(id) ON DELETE CASCADE,
+    game_type VARCHAR(30),
+    score     INT,
+    won       BOOLEAN,
+    played_at TIMESTAMPTZ DEFAULT NOW()
+);
+```
+
+---
+
+## ⚙️ Environment Variables
+
+| Variable | Default | Description |
+|---|---|---|
+| `DATABASE_URL` | `postgres://postgres:password@localhost:5432/minijuegos?sslmode=disable` | PostgreSQL connection URL |
+
+For production, create a `.env` file:
+
+```env
+DATABASE_URL=postgres://user:password@host:5432/minijuegos?sslmode=require
+```
+
+---
+
+## 🐛 Troubleshooting
+
+**Server can't connect to PostgreSQL**
+```bash
+docker-compose up -d
+docker ps  # should show minijuegos_db running
+```
+
+**Tables don't exist (500 error when creating player)**
+```bash
+# Reset volume so queries.sql runs again
+docker-compose down -v
+docker-compose up -d
+```
+
+**Frontend doesn't load player after creation**
+Make sure `clases.js` has the correct URL:
+```js
+const api = new APIClient('http://localhost:8080');
+```
+
+**Go won't compile**
+```bash
+# Check for files with wrong package declaration
+grep -rn "^package" internal/
+```
+
+---
+
+## 📁 Useful Commands
+
+```bash
+# Start everything
+docker-compose up -d && go run cmd/server/main.go
+
+# View PostgreSQL logs
+docker logs minijuegos_db
+
+# Connect to DB manually
+docker exec -it minijuegos_db psql -U postgres -d minijuegos
+
+# Query players
+SELECT nombre, elo FROM players ORDER BY elo DESC;
+
+# Full DB reset
+docker-compose down -v && docker-compose up -d
+```
+
+---
+
+## 👤 Author
+
+**Santiago Díaz**
+
+Full-stack architecture project — Go · PostgreSQL · WebSockets · Vanilla JavaScript
+
+---
+
+*[SD] ARCADE — where every match counts.*

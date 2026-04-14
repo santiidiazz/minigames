@@ -1,0 +1,281 @@
+/* =============================================
+   Arcade Multiperfil — Santiago Díaz
+   estilos.css — Dark Gaming UI Completa
+   ============================================= */
+
+@import url('https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+
+/* ── TOKENS DE DISEÑO ────────────────────────── */
+:root {
+  --bg:         #0c0c10;
+  --bg-panel:   #101015;
+  --bg-card:    #15151d;
+  --bg-input:   #0e0e16;
+  --border:     #252530;
+  --border-hl:  #3a3a50;
+  --accent:     #4f8cff;
+  --accent-glow:rgba(79,140,255,0.18);
+  --success:    #22d37a;
+  --danger:     #ff5563;
+  --warning:    #ffb340;
+  --text:       #dde1f0;
+  --text-muted: #6b7094;
+  --font-sans:  'Rajdhani', sans-serif;
+  --font-mono:  'JetBrains Mono', monospace;
+}
+
+/* ── RESET Y BASE ────────────────────────────── */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background-color: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  line-height: 1.6;
+  overflow-x: hidden;
+}
+
+h1, h2, h3 { font-weight: 700; line-height: 1.2; }
+
+/* ── LAYOUT PRINCIPAL ────────────────────────── */
+.sidebar {
+  position: fixed;
+  top: 0; left: 0;
+  width: 260px;
+  height: 100vh;
+  background-color: var(--bg-panel);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  z-index: 100;
+}
+
+.main-wrapper {
+  margin-left: 260px;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ── SIDEBAR (Navegación) ────────────────────── */
+.sidebar-logo {
+  padding: 2rem;
+  font-size: 2rem;
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+.logo-bracket { color: var(--accent); }
+.logo-text { color: var(--text); }
+
+.sidebar-nav {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 0 1rem;
+}
+
+.nav-btn {
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+  padding: 1rem 1.5rem;
+  text-align: left;
+  font-family: var(--font-sans);
+  font-size: 1.2rem;
+  font-weight: 600;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.nav-btn:hover {
+  background-color: var(--bg-card);
+  color: var(--text);
+}
+
+.nav-btn.active {
+  background-color: var(--accent-glow);
+  color: var(--accent);
+  border-left: 4px solid var(--accent);
+}
+
+.sidebar-footer {
+  padding: 2rem;
+  border-top: 1px solid var(--border);
+}
+
+/* ── TOPBAR ──────────────────────────────────── */
+.topbar {
+  background-color: var(--bg-panel);
+  padding: 1.5rem 3rem;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.topbar h1 { font-size: 1.8rem; }
+
+.stat-item {
+  background: var(--bg-card);
+  padding: 0.5rem 1rem;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  font-family: var(--font-mono);
+}
+.stat-label { color: var(--text-muted); margin-right: 0.5rem; }
+.stat-value { color: var(--accent); font-weight: bold; }
+
+/* ── CONTENEDORES Y PANELES ──────────────────── */
+.content-container { padding: 3rem; }
+
+.panel { display: none; }
+.panel.active { 
+  display: block; 
+  animation: fadeIn 0.4s ease-out forwards; 
+}
+
+.grid-layout {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2rem;
+}
+
+.games-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(450px, 1fr));
+  gap: 2rem;
+}
+
+/* ── TARJETAS (CARDS) ────────────────────────── */
+.card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+  overflow: hidden;
+}
+.card-full { grid-column: 1 / -1; }
+
+.card-header, .game-header {
+  padding: 1.5rem;
+  border-bottom: 1px solid var(--border-hl);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.card-body { padding: 1.5rem; }
+
+.game-card { display: flex; flex-direction: column; }
+.game-footer {
+  padding: 1.5rem;
+  border-top: 1px solid var(--border-hl);
+  background: var(--bg-panel);
+  text-align: right;
+}
+
+/* ── FORMULARIOS Y BOTONES ───────────────────── */
+.form-group { margin-bottom: 1.5rem; }
+.form-group label {
+  display: block;
+  margin-bottom: 0.5rem;
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 0.9rem;
+}
+input, select {
+  width: 100%;
+  padding: 1rem;
+  background: var(--bg-input);
+  border: 1px solid var(--border-hl);
+  color: var(--text);
+  border-radius: 6px;
+  font-family: var(--font-mono);
+  font-size: 1rem;
+  transition: border-color 0.2s;
+}
+input:focus, select:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+
+.btn {
+  padding: 0.8rem 1.5rem;
+  border-radius: 6px;
+  border: none;
+  cursor: pointer;
+  font-family: var(--font-sans);
+  font-size: 1.1rem;
+  font-weight: 600;
+  transition: all 0.2s;
+}
+.btn-primary, .btn-accent { background: var(--accent); color: #fff; }
+.btn-primary:hover { filter: brightness(1.1); transform: translateY(-2px); }
+
+/* ── JUEGOS ESPECÍFICOS Y CANVASES ───────────── */
+canvas {
+  width: 100%;
+  background: var(--bg-input);
+  display: block;
+  cursor: crosshair;
+}
+
+.game-placeholder {
+  padding: 3rem;
+  text-align: center;
+  color: var(--text-muted);
+}
+.game-placeholder h3 { color: var(--text); margin-bottom: 1rem; }
+
+/* ── DUELO DE CÓDIGO (De respuestas anteriores) ─ */
+.code-duel-container { padding: 1.5rem; }
+.progress-section { display: flex; flex-direction: column; gap: 1rem; margin-bottom: 1.5rem; }
+.progress-bar { background: var(--bg-input); border-radius: 4px; height: 12px; overflow: hidden; }
+.progress-bar > div { height: 100%; transition: width 0.2s; }
+.code-area pre { background: var(--bg-input); padding: 1rem; border-radius: 6px; font-family: var(--font-mono); user-select: none; margin-bottom: 1rem; }
+.code-input { width: 100%; background: var(--bg-panel); border: 1px solid var(--border-hl); color: var(--text); font-family: var(--font-mono); padding: 1rem; min-height: 100px; }
+
+/* ── TABLAS ──────────────────────────────────── */
+table { width: 100%; border-collapse: collapse; text-align: left; }
+th { padding: 1rem; font-family: var(--font-mono); color: var(--text-muted); border-bottom: 1px solid var(--border-hl); }
+td { padding: 1rem; border-bottom: 1px solid var(--border); }
+tr:hover td { background: var(--bg-panel); }
+
+/* ── UTILIDADES ──────────────────────────────── */
+.badge {
+  background: var(--accent-glow);
+  color: var(--accent);
+  padding: 0.2rem 0.6rem;
+  border-radius: 20px;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+.badge-warning { background: rgba(255,179,64,0.2); color: var(--warning); }
+
+.dot.pulse {
+  display: inline-block;
+  width: 10px; height: 10px;
+  background: var(--success);
+  border-radius: 50%;
+  margin-right: 8px;
+  box-shadow: 0 0 10px var(--success);
+  animation: pulse 2s infinite;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes pulse {
+  0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(34,211,122, 0.7); }
+  70% { transform: scale(1); box-shadow: 0 0 0 10px rgba(34,211,122, 0); }
+  100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(34,211,122, 0); }
+}

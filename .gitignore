@@ -1,0 +1,38 @@
+# ------------------------------------
+# 1. Secretos y Configuración
+# ------------------------------------
+# ¡Súper importante! Nunca subas tus contraseñas de la base de datos
+.env
+
+# ------------------------------------
+# 2. Go (Backend)
+# ------------------------------------
+# Ignorar los binarios compilados (ocupan espacio y GitHub es solo para código)
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+*.test
+*.out
+# Si tu archivo compilado final se llama distinto (ej: 'app' o 'server'), agregalo acá:
+main 
+server
+
+# ------------------------------------
+# 3. Docker y Bases de Datos
+# ------------------------------------
+# Si configuraste Docker para guardar los datos de SQL en una carpeta local, ignorala.
+# Cambiá el nombre si tu carpeta se llama distinto.
+data/
+db_data/
+postgres_data/
+mysql_data/
+
+# ------------------------------------
+# 4. Editores y Sistema Operativo
+# ------------------------------------
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
